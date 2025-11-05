@@ -1,29 +1,40 @@
-const Todo = require('../models/todo.model');
+const Todo = require("../models/todo.model");
+//const { getUser } = require("./user.service");
 
-const createTodo = async (todoData) => {
-    const todo = new Todo(todoData);
-    return await todo.save();
+const createTodo = async (todoData, userId) => {
+  const todo = new Todo({
+    ...todoData,
+    user: userId,
+  });
+
+  return await todo.save();
 };
 
 const getTodos = async (filter = {}) => {
-    return await Todo.find(filter).lean();
+  // const user = await getUser(userId);
+  return await Todo.find(filter).lean();
 };
 
-const deleteAllTodos = async () => {
-    return await Todo.deleteMany({});
-};
-const updateTodo = async (id, updateData) => {
-    return await Todo.findByIdAndUpdate(id, updateData, { new: true, runValidators: true }).lean();
+const deleteAllTodos = async (userId) => {
+  return await Todo.deleteMany({ user: userId });
 };
 
-const deleteTodo = async (id) => {
-  return await Todo.findByIdAndDelete(id);
+const updateTodo = async (id, updateData, userId) => {
+  return await Todo.findOneAndUpdate({ _id: id, user: userId }, updateData, {
+    new: true,
+    runValidators: true,
+  }).lean();
+};
+
+const deleteTodo = async (id, userId) => {
+  const todo = await Todo.findOneAndDelete({ _id: id, user: userId });
+  return todo;
 };
 
 module.exports = {
-    createTodo,
-    getTodos,
-    updateTodo,
-    deleteTodo,
-    deleteAllTodos,
+  createTodo,
+  getTodos,
+  updateTodo,
+  deleteTodo,
+  deleteAllTodos,
 };
